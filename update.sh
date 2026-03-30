@@ -35,13 +35,27 @@ git_clone_rev() {
 if [[ "$OSTYPE" == "linux-gnu"* ]]; then
     sed=$(which sed)
 else
+    if ! command -v gsed &>/dev/null; then
+        echo "error: gsed not found. Install it with: brew install gnu-sed" >&2
+        exit 1
+    fi
     sed=gsed
 fi
+
+# append_license <target_copying_file> <label> <source_license_file>
+append_license() {
+    if [ -s "$1" ]; then
+        printf '\n%s\n\n' "===============================================================================" >> "$1"
+    fi
+    printf '%s\n\n' "--- $2 ---" >> "$1"
+    cat "$3" >> "$1"
+}
 
 # xkbcommon
 rm -rf xkbcommon
 git_clone_rev https://github.com/xkbcommon/libxkbcommon.git "$XKBCOMMON_REV" _xkbcommon
 mv _xkbcommon/include/xkbcommon .
+cp _xkbcommon/LICENSE xkbcommon/LICENSE
 rm -rf _xkbcommon
 
 # Xlib
@@ -55,6 +69,7 @@ $sed \
     -e "s/#undef XTHREADS/#define XTHREADS 1/" \
     -e "s/#undef XUSE_MTSAFE_API/#define XUSE_MTSAFE_API 1/" \
     _xlib/include/X11/XlibConf.h.in > X11/XlibConf.h
+append_license X11/LICENSE libx11 _xlib/COPYING
 rm -rf _xlib
 
 # xcursor
@@ -70,6 +85,10 @@ curl -L "https://gitlab.freedesktop.org/xorg/lib/libxcursor/-/raw/$XCURSOR_REV/i
         -e "s/#undef XCURSOR_LIB_MINOR/#define XCURSOR_LIB_MINOR ${xcursor_ver[1]}/" \
         -e "s/#undef XCURSOR_LIB_REVISION/#define XCURSOR_LIB_REVISION ${xcursor_ver[2]}/" \
         > X11/Xcursor/Xcursor.h
+curl -L "https://gitlab.freedesktop.org/xorg/lib/libxcursor/-/raw/$XCURSOR_REV/COPYING" \
+    -o _copying_libxcursor
+append_license X11/LICENSE libxcursor _copying_libxcursor
+rm _copying_libxcursor
 
 # xrandr, xfixes, xrender, xinerama, xi, xscrnsaver
 curl -LZ \
@@ -82,10 +101,23 @@ curl -LZ \
     -O "https://gitlab.freedesktop.org/xorg/lib/libxi/-/raw/$XI_REV/include/X11/extensions/XInput2.h" \
     -O "https://gitlab.freedesktop.org/xorg/lib/libxscrnsaver/-/raw/$XSCRNSAVER_REV/include/X11/extensions/scrnsaver.h" \
     --output-dir X11/extensions
+mkdir -p _copying_tmp
+curl -LZ \
+    -o "_copying_tmp/libxrandr" "https://gitlab.freedesktop.org/xorg/lib/libxrandr/-/raw/$XRANDR_REV/COPYING" \
+    -o "_copying_tmp/libxfixes" "https://gitlab.freedesktop.org/xorg/lib/libxfixes/-/raw/$XFIXES_REV/COPYING" \
+    -o "_copying_tmp/libxrender" "https://gitlab.freedesktop.org/xorg/lib/libxrender/-/raw/$XRENDER_REV/COPYING" \
+    -o "_copying_tmp/libxinerama" "https://gitlab.freedesktop.org/xorg/lib/libxinerama/-/raw/$XINERAMA_REV/COPYING" \
+    -o "_copying_tmp/libxi" "https://gitlab.freedesktop.org/xorg/lib/libxi/-/raw/$XI_REV/COPYING" \
+    -o "_copying_tmp/libxscrnsaver" "https://gitlab.freedesktop.org/xorg/lib/libxscrnsaver/-/raw/$XSCRNSAVER_REV/COPYING"
+for f in _copying_tmp/*; do
+    append_license X11/LICENSE "$(basename "$f")" "$f"
+done
+rm -rf _copying_tmp
 
 # xext
 git_clone_rev https://gitlab.freedesktop.org/xorg/lib/libxext.git "$XEXT_REV" _xext
 mv _xext/include/X11/extensions/*.h X11/extensions
+append_license X11/LICENSE libxext _xext/COPYING
 rm -rf _xext
 
 # xorgproto
@@ -118,6 +150,13 @@ mkdir GL
     mv "$source" "$target"
 done
 
+# xorgproto license files (one per protocol)
+for f in _xorgproto/COPYING-*; do
+    label="xorgproto/$(basename "$f")"
+    append_license X11/LICENSE "$label" "$f"
+done
+append_license GL/LICENSE xorgproto/COPYING-glproto _xorgproto/COPYING-glproto
+
 rm -rf _xorgproto
 
 # xcb (this one's bad!)
@@ -142,4 +181,6 @@ popd
 popd
 mv _xcb/src/*.h xcb
 mv _xcbproto/c_client_out/*.h xcb
+append_license xcb/LICENSE libxcb _xcb/COPYING
+append_license xcb/LICENSE xcbproto _xcbproto/COPYING
 rm -rf _xcb _xcbproto
