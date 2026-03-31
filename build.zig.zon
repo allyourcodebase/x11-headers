@@ -13,6 +13,7 @@
         "X11",
         "xcb",
         "xkbcommon",
+        "generate.sh",
         "update.sh",
         "verify.sh",
     },
