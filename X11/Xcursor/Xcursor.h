@@ -1,5 +1,8 @@
 /*
+ * Copyright © 2024 Thomas E. Dickey
  * Copyright © 2002 Keith Packard
+ *
+ * SPDX-License-Identifier: HPND-sell-variant
  *
  * Permission to use, copy, modify, distribute, and sell this software and its
  * documentation for any purpose is hereby granted without fee, provided that
@@ -76,7 +79,7 @@ typedef XcursorUInt	XcursorPixel;
 
 #define XCURSOR_LIB_MAJOR 1
 #define XCURSOR_LIB_MINOR 2
-#define XCURSOR_LIB_REVISION 1
+#define XCURSOR_LIB_REVISION 3
 #define XCURSOR_LIB_VERSION	((XCURSOR_LIB_MAJOR * 10000) + \
 				 (XCURSOR_LIB_MINOR * 100) + \
 				 (XCURSOR_LIB_REVISION))
@@ -482,6 +485,12 @@ XcursorSetDefaultSize (Display *dpy, int size);
 
 int
 XcursorGetDefaultSize (Display *dpy);
+
+XcursorBool
+XcursorSetResizable (Display *dpy, XcursorBool flag);
+
+XcursorBool
+XcursorGetResizable (Display *dpy);
 
 XcursorBool
 XcursorSetTheme (Display *dpy, const char *theme);

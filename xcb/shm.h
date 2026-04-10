@@ -189,6 +189,7 @@ typedef struct xcb_shm_get_image_reply_t {
     uint32_t       length;
     xcb_visualid_t visual;
     uint32_t       size;
+    uint8_t        pad0[16];
 } xcb_shm_get_image_reply_t;
 
 /** Opcode for xcb_shm_create_pixmap. */

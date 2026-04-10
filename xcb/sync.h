@@ -185,6 +185,21 @@ typedef struct xcb_sync_alarm_error_t {
     uint8_t  major_opcode;
 } xcb_sync_alarm_error_t;
 
+/** Opcode for xcb_sync_fence. */
+#define XCB_SYNC_FENCE 2
+
+/**
+ * @brief xcb_sync_fence_error_t
+ **/
+typedef struct xcb_sync_fence_error_t {
+    uint8_t  response_type;
+    uint8_t  error_code;
+    uint16_t sequence;
+    uint32_t bad_fence;
+    uint16_t minor_opcode;
+    uint8_t  major_opcode;
+} xcb_sync_fence_error_t;
+
 /**
  * @brief xcb_sync_initialize_cookie_t
  **/

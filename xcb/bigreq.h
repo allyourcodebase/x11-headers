@@ -51,6 +51,7 @@ typedef struct xcb_big_requests_enable_reply_t {
     uint16_t sequence;
     uint32_t length;
     uint32_t maximum_request_length;
+    uint8_t  pad1[20];
 } xcb_big_requests_enable_reply_t;
 
 /**

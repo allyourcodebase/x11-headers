@@ -1251,7 +1251,7 @@ typedef struct xcb_request_error_t {
     uint32_t bad_value;
     uint16_t minor_opcode;
     uint8_t  major_opcode;
-    uint8_t  pad0;
+    uint8_t  pad0[21];
 } xcb_request_error_t;
 
 /** Opcode for xcb_value. */
@@ -1267,7 +1267,7 @@ typedef struct xcb_value_error_t {
     uint32_t bad_value;
     uint16_t minor_opcode;
     uint8_t  major_opcode;
-    uint8_t  pad0;
+    uint8_t  pad0[21];
 } xcb_value_error_t;
 
 /** Opcode for xcb_window. */
@@ -1811,7 +1811,7 @@ typedef struct xcb_get_geometry_reply_t {
     uint16_t     width;
     uint16_t     height;
     uint16_t     border_width;
-    uint8_t      pad0[2];
+    uint8_t      pad0[10];
 } xcb_get_geometry_reply_t;
 
 /**
@@ -1878,6 +1878,7 @@ typedef struct xcb_intern_atom_reply_t {
     uint16_t   sequence;
     uint32_t   length;
     xcb_atom_t atom;
+    uint8_t    pad1[20];
 } xcb_intern_atom_reply_t;
 
 /**
@@ -2078,6 +2079,7 @@ typedef struct xcb_get_selection_owner_reply_t {
     uint16_t     sequence;
     uint32_t     length;
     xcb_window_t owner;
+    uint8_t      pad1[20];
 } xcb_get_selection_owner_reply_t;
 
 /** Opcode for xcb_convert_selection. */
@@ -2174,6 +2176,7 @@ typedef struct xcb_grab_pointer_reply_t {
     uint8_t  status;
     uint16_t sequence;
     uint32_t length;
+    uint8_t  pad0[24];
 } xcb_grab_pointer_reply_t;
 
 /** Opcode for xcb_ungrab_pointer. */
@@ -2294,6 +2297,7 @@ typedef struct xcb_grab_keyboard_reply_t {
     uint8_t  status;
     uint16_t sequence;
     uint32_t length;
+    uint8_t  pad0[24];
 } xcb_grab_keyboard_reply_t;
 
 /** Opcode for xcb_ungrab_keyboard. */
@@ -2494,7 +2498,7 @@ typedef struct xcb_query_pointer_reply_t {
     int16_t      win_x;
     int16_t      win_y;
     uint16_t     mask;
-    uint8_t      pad0[2];
+    uint8_t      pad0[6];
 } xcb_query_pointer_reply_t;
 
 /**
@@ -2583,6 +2587,7 @@ typedef struct xcb_translate_coordinates_reply_t {
     xcb_window_t child;
     int16_t      dst_x;
     int16_t      dst_y;
+    uint8_t      pad0[16];
 } xcb_translate_coordinates_reply_t;
 
 /** Opcode for xcb_warp_pointer. */
@@ -2665,6 +2670,7 @@ typedef struct xcb_get_input_focus_reply_t {
     uint16_t     sequence;
     uint32_t     length;
     xcb_window_t focus;
+    uint8_t      pad0[20];
 } xcb_get_input_focus_reply_t;
 
 /**
@@ -2848,6 +2854,7 @@ typedef struct xcb_query_text_extents_reply_t {
     int32_t  overall_width;
     int32_t  overall_left;
     int32_t  overall_right;
+    uint8_t  pad0[4];
 } xcb_query_text_extents_reply_t;
 
 /**
@@ -3859,6 +3866,7 @@ typedef struct xcb_alloc_color_reply_t {
     uint16_t blue;
     uint8_t  pad1[2];
     uint32_t pixel;
+    uint8_t  pad2[12];
 } xcb_alloc_color_reply_t;
 
 /**
@@ -3898,6 +3906,7 @@ typedef struct xcb_alloc_named_color_reply_t {
     uint16_t visual_red;
     uint16_t visual_green;
     uint16_t visual_blue;
+    uint8_t  pad1[8];
 } xcb_alloc_named_color_reply_t;
 
 /**
@@ -4132,6 +4141,7 @@ typedef struct xcb_lookup_color_reply_t {
     uint16_t visual_red;
     uint16_t visual_green;
     uint16_t visual_blue;
+    uint8_t  pad1[12];
 } xcb_lookup_color_reply_t;
 
 typedef enum xcb_pixmap_enum_t {
@@ -4258,6 +4268,7 @@ typedef struct xcb_query_best_size_reply_t {
     uint32_t length;
     uint16_t width;
     uint16_t height;
+    uint8_t  pad1[20];
 } xcb_query_best_size_reply_t;
 
 /**
@@ -4293,6 +4304,7 @@ typedef struct xcb_query_extension_reply_t {
     uint8_t  major_opcode;
     uint8_t  first_event;
     uint8_t  first_error;
+    uint8_t  pad1[20];
 } xcb_query_extension_reply_t;
 
 /**
@@ -4775,6 +4787,7 @@ typedef struct xcb_set_pointer_mapping_reply_t {
     uint8_t  status;
     uint16_t sequence;
     uint32_t length;
+    uint8_t  pad0[24];
 } xcb_set_pointer_mapping_reply_t;
 
 /**
@@ -4845,6 +4858,7 @@ typedef struct xcb_set_modifier_mapping_reply_t {
     uint8_t  status;
     uint16_t sequence;
     uint32_t length;
+    uint8_t  pad0[24];
 } xcb_set_modifier_mapping_reply_t;
 
 /**
