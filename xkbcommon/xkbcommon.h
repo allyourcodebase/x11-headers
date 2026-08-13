@@ -213,8 +213,7 @@ typedef uint32_t xkb_keycode_t;
  * Each such symbol is represented by a *keysym* (short for “key symbol”).
  * Note that keysyms are somewhat more general, in that they can also represent
  * some “function”, such as “Left” or “Right” for the arrow keys.  For more
- * information, see: Appendix A [“KEYSYM Encoding”][encoding] of the X Window
- * System Protocol.
+ * information, see: @ref keysym-encoding "".
  *
  * Specifically named keysyms can be found in the
  * xkbcommon/xkbcommon-keysyms.h header file.  Their name does not include
@@ -232,12 +231,14 @@ typedef uint32_t xkb_keycode_t;
  * @note **Encoding:** Keysyms are 32-bit integers with the 3 most significant
  * bits always set to zero.  Thus valid keysyms are in the range
  * `0 .. 0x1fffffff` = @ref XKB_KEYSYM_MAX.
- * See: Appendix A [“KEYSYM Encoding”][encoding] of the X Window System Protocol.
+ * See @ref keysym-encoding "" for further details.
  *
  * [encoding]: https://www.x.org/releases/current/doc/xproto/x11protocol.html#keysym_encoding
  *
  * @ingroup keysyms
  * @sa `::XKB_KEYSYM_MAX`
+ * @sa @ref keysym-encoding
+ * @sa @ref predefined-keysyms
  */
 typedef uint32_t xkb_keysym_t;
 
@@ -440,16 +441,16 @@ enum xkb_rmlvo_builder_flags {
 /**
  * Create a new [RMLVO] builder.
  *
- * @param context The context in which to create the builder.
- * @param rules   The ruleset.
+ * @param[in] context The context in which to create the builder.
+ * @param[in] rules   The ruleset.
  * If `NULL` or the empty string `""`, a default value is used.
  * If the `XKB_DEFAULT_RULES` environment variable is set, it is used
  * as the default.  Otherwise the system default is used.
- * @param model   The keyboard model.
+ * @param[in] model   The keyboard model.
  * If `NULL` or the empty string `""`, a default value is used.
  * If the `XKB_DEFAULT_MODEL` environment variable is set, it is used
  * as the default.  Otherwise the system default is used.
- * @param flags   Optional flags for the builder, or 0.
+ * @param[in] flags   Optional flags for the builder, or 0.
  *
  * @returns A `xkb_rmlvo_builder`, or `NULL` if the compilation failed.
  *
@@ -467,13 +468,13 @@ xkb_rmlvo_builder_new(struct xkb_context *context,
 /**
  * Append a layout to the given [RMLVO] builder.
  *
- * @param rmlvo         The builder to modify.
- * @param layout        The name of the layout.
- * @param variant       The name of the layout variant, or `NULL` to
- * select the default variant.
- * @param options       An array of options to apply only to this layout, or
- * `NULL` if there is no such options.
- * @param options_len   The length of @p options.
+ * @param[in,out] rmlvo         The builder to modify.
+ * @param[in]     layout        The name of the layout.
+ * @param[in]     variant       The name of the layout variant, or `NULL` to
+ *                              select the default variant.
+ * @param[in]     options       An array of options to apply only to this
+ *                              layout, or `NULL` if there is no such options.
+ * @param[in]     options_len   The length of @p options.
  *
  * @note The options are only effectual if the corresponding ruleset has the
  * proper rules to handle them as *layout-specific* options.
@@ -495,8 +496,8 @@ xkb_rmlvo_builder_append_layout(struct xkb_rmlvo_builder *rmlvo,
 /**
  * Append an option to the given [RMLVO] builder.
  *
- * @param rmlvo   The builder to modify.
- * @param option  The name of the option.
+ * @param[in,out] rmlvo   The builder to modify.
+ * @param[in]     option  The name of the option.
  *
  * @returns `true` if the call succeeded, otherwise `false`.
  *
@@ -512,7 +513,7 @@ xkb_rmlvo_builder_append_option(struct xkb_rmlvo_builder *rmlvo,
 /**
  * Take a new reference on a [RMLVO] builder.
  *
- * @param rmlvo The builder to reference.
+ * @param[in] rmlvo The builder to reference.
  *
  * @returns The passed in builder.
  *
@@ -527,7 +528,7 @@ xkb_rmlvo_builder_ref(struct xkb_rmlvo_builder *rmlvo);
 /**
  * Release a reference on a [RMLVO] builder, and possibly free it.
  *
- * @param rmlvo The builder.  If it is `NULL`, this function does nothing.
+ * @param[in] rmlvo The builder.  If it is `NULL`, this function does nothing.
  *
  * @since 1.11.0
  * @memberof xkb_rmlvo_builder
@@ -654,9 +655,10 @@ struct xkb_component_names {
  * @param[out] components_out The [KcCGST] components resulting of the [RMLVO]
  * resolution.
  *
- * @c rmlvo_out and @c components can be omitted by using `NULL`, but not both.
+ * @c rmlvo_out and @c components_out can be omitted by using `NULL`, but not
+ * both.
  *
- * If @c components is not `NULL`, it is filled with dynamically-allocated
+ * If @c components_out is not `NULL`, it is filled with dynamically-allocated
  * strings that should be freed by the caller.
  *
  * @returns `true` if the [RMLVO] names could be resolved, `false` otherwise.
@@ -686,6 +688,9 @@ xkb_components_names_from_rules(struct xkb_context *context,
  * Utility functions related to [*keysyms*](@ref xkb_keysym_t) (short for
  * “key symbols”).
  *
+ * @sa keysym-encoding
+ * @sa predefined-keysyms
+ *
  * @{
  */
 
@@ -708,10 +713,9 @@ xkb_components_names_from_rules(struct xkb_context *context,
  * </dd>
  * <dt>Control transformation</dt>
  * <dd>
- * If the **Control** [modifier] is active and
- * was not consumed by the translation process, the string produced
- * is transformed to its matching [ASCII control character] (if applicable).
- * Keysyms are not affected.
+ * If the **Control** [modifier] is active and was not consumed by the
+ * translation process, the string produced is transformed to its matching
+ * [ASCII control character]<!-- --> (if applicable). Keysyms are not affected.
  *
  * This is described in:
  * https://www.x.org/releases/current/doc/kbproto/xkbproto.html#Interpreting_the_Control_Modifier
@@ -765,9 +769,9 @@ enum xkb_keysym_flags {
 /**
  * Get a keysym from its name.
  *
- * @param name The name of a keysym. See remarks in `xkb_keysym_get_name()`;
+ * @param[in] name The name of a keysym. See remarks in `xkb_keysym_get_name()`;
  * this function will accept any name returned by that function.
- * @param flags A set of flags controlling how the search is done. If
+ * @param[in] flags A set of flags controlling how the search is done. If
  * invalid flags are passed, this will fail with `XKB_KEY_NoSymbol`.
  *
  * If you use the `::XKB_KEYSYM_CASE_INSENSITIVE` flag and two keysym names
@@ -841,7 +845,7 @@ xkb_keysym_to_utf8(xkb_keysym_t keysym, char *buffer, size_t size);
  * representation, returns 0.
  *
  * This function does not perform any @ref keysym-transformations.
- * Therefore, prefer to use `xkb_state_key_get_utf32()` if possible.
+ * Therefore, prefer to use `xkb_state::xkb_state_key_get_utf32()` if possible.
  *
  * @sa `xkb_state::xkb_state_key_get_utf32()`
  */
@@ -973,7 +977,7 @@ enum xkb_context_flags {
 /**
  * Create a new context.
  *
- * @param flags Optional flags for the context, or 0.
+ * @param[in] flags Optional flags for the context, or 0.
  *
  * @returns A new context, or `NULL` on failure.
  *
@@ -985,6 +989,8 @@ xkb_context_new(enum xkb_context_flags flags);
 /**
  * Take a new reference on a context.
  *
+ * @param[in] context The context object.
+ *
  * @returns The passed in context.
  *
  * @memberof xkb_context
@@ -995,7 +1001,7 @@ xkb_context_ref(struct xkb_context *context);
 /**
  * Release a reference on a context, and possibly free it.
  *
- * @param context The context.  If it is `NULL`, this function does nothing.
+ * @param[in] context The context.  If it is `NULL`, this function does nothing.
  *
  * @memberof xkb_context
  */
@@ -1005,8 +1011,11 @@ xkb_context_unref(struct xkb_context *context);
 /**
  * Store custom user data in the context.
  *
- * This may be useful in conjunction with `xkb_context::xkb_context_set_log_fn()`
+ * This may be useful in conjunction with `xkb_context_set_log_fn()`
  * or other callbacks.
+ *
+ * @param[in,out] context   The context object.
+ * @param[in]     user_data User data object.
  *
  * @memberof xkb_context
  */
@@ -1015,6 +1024,8 @@ xkb_context_set_user_data(struct xkb_context *context, void *user_data);
 
 /**
  * Retrieves stored user data from the context.
+ *
+ * @param[in,out] context The context object.
  *
  * @returns The stored user data.  If the user data wasn’t set, or the
  * passed in context is `NULL`, returns `NULL`.
@@ -1037,14 +1048,29 @@ xkb_context_get_user_data(struct xkb_context *context);
  * include statement is encountered during keymap compilation.
  *
  * The default include paths are, in that lookup order:
+ *
+ * <dl>
+ * <dt>User</dt>
+ * <dd>
  * - The path `$XDG_CONFIG_HOME/xkb`, where `$XDG_CONFIG_HOME` is the value of
  *   the environment variable `XDG_CONFIG_HOME`, with the usual fallback to
  *   `$HOME/.config/` if unset.
- * - The path `$HOME/.xkb`, where `$HOME` is the value of the environment
- *   variable `HOME`.
+ *
+ *   See @ref custom-configuration "" for further information.
+ * - @deprecated The *legacy* path `$HOME/.xkb`, where `$HOME` is the value of
+ *   the environment variable `HOME`.
+ *   <!-- [HACK] blank required by Doxygen -->
+ *
+ * </dd>
+ * <dt>System</dt>
+ * <dd>
  * - The `XKB_CONFIG_EXTRA_PATH` environment variable, if defined, otherwise the
  *   system configuration directory, defined at library configuration time
  *   (usually `/etc/xkb`).
+ *
+ *   One can adapt the @ref custom-configuration "" instructions by replacing
+ *   `$XDG_CONFIG_HOME` with the system configuration directory in the
+ *   file locations.
  * - Each subdirectory of each XKB extensions directory (versioned, then
  *   unversioned if no corresponding versioned subdirectory), listed in
  *   lexicographic order. The extensions directories are defined by the
@@ -1053,9 +1079,20 @@ xkb_context_get_user_data(struct xkb_context *context);
  *   root extensions directories, defined at library configuration time (usually
  *   `/usr/share/xkeyboard-config-<VERSION>.d` and
  *   `/usr/share/xkeyboard-config.d`).
+ *
+ *   See @ref packaging-keyboard-layouts "" for further information.
  * - The `XKB_CONFIG_ROOT` environment variable, if defined, otherwise
  *   the system XKB root, defined at library configuration time
  *   (usually `/usr/share/xkeyboard-config-<VERSION>` or `/usr/share/X11/xkb`).
+ *
+ *   @warning Do not modify the system XKB root files, because they will be
+ *   overwritten by any update of the `xkeyboard-config`/`xkb-data` package.
+ * - Since 1.12.2: if the previous path failed, it fallbacks to the *legacy X11
+ *   path* defined at compilation time (usually `/usr/share/X11/xkb`). This
+ *   fallback is skipped is `XKB_CONFIG_ROOT` is explicitly set to an empty
+ *   string.
+ * </dd>
+ * </dl>
  *
  * @{
  */
@@ -1145,9 +1182,9 @@ enum xkb_log_level {
 /**
  * Set the current logging level.
  *
- * @param context The context in which to set the logging level.
- * @param level   The logging level to use.  Only messages from this level
- * and below will be logged.
+ * @param[in,out] context The context in which to set the logging level.
+ * @param[in]     level   The logging level to use.  Only messages from this
+ *                        level and below will be logged.
  *
  * The default level is `::XKB_LOG_LEVEL_ERROR`.  The environment variable
  * `XKB_LOG_LEVEL`, if set in the time the context was created, overrides the
@@ -1177,8 +1214,8 @@ xkb_context_get_log_level(struct xkb_context *context);
  * The default verbosity is 0.  The environment variable `XKB_LOG_VERBOSITY`,
  * if set in the time the context was created, overrides the default value.
  *
- * @param context   The context in which to use the set verbosity.
- * @param verbosity The verbosity to use.  Currently used values are
+ * @param[in,out] context   The context in which to use the set verbosity.
+ * @param[in]     verbosity The verbosity to use.  Currently used values are
  * 1 to 10, higher values being more verbose.  0 would result in no verbose
  * messages being logged.
  *
@@ -1200,8 +1237,8 @@ xkb_context_get_log_verbosity(struct xkb_context *context);
 /**
  * Set a custom function to handle logging messages.
  *
- * @param context The context in which to use the set logging function.
- * @param log_fn  The function that will be called for logging messages.
+ * @param[in,out] context The context in which to use the set logging function.
+ * @param[in]     log_fn  The function that will be called for logging messages.
  * Passing `NULL` restores the default function, which logs to stderr.
  *
  * By default, log messages from this library are printed to stderr.  This
@@ -1242,7 +1279,7 @@ enum xkb_keymap_compile_flags {
     /**
      * Make the parser operate in *strict* mode.
      *
-     * This useful mainly for debugging.
+     * This is useful mainly for debugging.
      *
      * When this flag is set, the following will raise an error:
      * - field type mismatch (e.g. a number instead of a string)
@@ -1258,6 +1295,15 @@ enum xkb_keymap_compile_flags {
      */
     XKB_KEYMAP_COMPILE_STRICT_MODE = (1 << 0)
 };
+
+/** @} */
+
+/**
+ * @defgroup xkb_keymap_format_enum Keymap formats
+ * @ingroup keymap keymap-serialization
+ * @brief Keymap formats for parsing and serializing keymaps
+ * <!-- this group enables displaying keymap formats in multiple groups -->
+ */
 
 /**
  * @enum xkb_keymap_format
@@ -1334,6 +1380,8 @@ enum xkb_keymap_compile_flags {
  * </tbody>
  * </table>
  *
+ * @ingroup xkb_keymap_format_enum
+ *
  * [xkb_v1]: https://wayland.freedesktop.org/docs/html/apa.html#protocol-spec-wl_keyboard-enum-keymap_format
  * [xkeyboard-config]: https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config
  */
@@ -1347,6 +1395,10 @@ enum xkb_keymap_format {
      * @important For the **Wayland** <code>[xkb_v1]</code> format, it is
      * advised to use this format as well for serializing, in order to ensure
      * maximum compatibility for interchange.
+     *
+     * @note In case serializing a keymap with *more than 4 layouts*, use
+     * `xkb_keymap::xkb_keymap_serialize()` and select the layouts to serialize
+     * using `xkb_keymap_serialize_config::layouts`.
      *
      * [xkb_v1]: https://wayland.freedesktop.org/docs/html/apa.html#protocol-spec-wl_keyboard-enum-keymap_format
      */
@@ -1375,14 +1427,19 @@ enum xkb_keymap_format {
 };
 
 /**
+ * @addtogroup keymap
+ * @{
+ */
+
+/**
  * Create a keymap from a [RMLVO] builder.
  *
  * The primary keymap entry point: creates a new XKB keymap from a set of
  * [RMLVO] \(Rules + Model + Layouts + Variants + Options) names.
  *
- * @param rmlvo   The [RMLVO] builder to use.  See `xkb_rmlvo_builder`.
- * @param format  The text format of the keymap file to compile.
- * @param flags   Optional flags for the keymap, or 0.
+ * @param[in] rmlvo   The [RMLVO] builder to use.  See `xkb_rmlvo_builder`.
+ * @param[in] format  The text format of the keymap file to compile.
+ * @param[in] flags   Optional flags for the keymap, or 0.
  *
  * @returns A keymap compiled according to the [RMLVO] names, or `NULL` if
  * the compilation failed.
@@ -1429,10 +1486,10 @@ xkb_keymap_new_from_names(struct xkb_context *context,
  * The primary keymap entry point: creates a new XKB keymap from a set of
  * [RMLVO] \(Rules + Model + Layouts + Variants + Options) names.
  *
- * @param context The context in which to create the keymap.
- * @param names   The [RMLVO] names to use.  See `xkb_rule_names`.
- * @param format  The text format of the keymap file to compile.
- * @param flags   Optional flags for the keymap, or 0.
+ * @param[in] context The context in which to create the keymap.
+ * @param[in] names   The [RMLVO] names to use.  See `xkb_rule_names`.
+ * @param[in] format  The text format of the keymap file to compile.
+ * @param[in] flags   Optional flags for the keymap, or 0.
  *
  * @returns A keymap compiled according to the [RMLVO] names, or `NULL` if
  * the compilation failed.
@@ -1454,10 +1511,10 @@ xkb_keymap_new_from_names2(struct xkb_context *context,
 /**
  * Create a keymap from a keymap file.
  *
- * @param context The context in which to create the keymap.
- * @param file    The keymap file to compile.
- * @param format  The text format of the keymap file to compile.
- * @param flags   Optional flags for the keymap, or 0.
+ * @param[in] context The context in which to create the keymap.
+ * @param[in] file    The keymap file to compile.
+ * @param[in] format  The text format of the keymap file to compile.
+ * @param[in] flags   Optional flags for the keymap, or 0.
  *
  * @returns A keymap compiled from the given XKB keymap file, or `NULL` if
  * the compilation failed.
@@ -1482,6 +1539,9 @@ xkb_keymap_new_from_file(struct xkb_context *context, FILE *file,
  * This is just like `xkb_keymap_new_from_file()`, but instead of a file, gets
  * the keymap as one enormous string.
  *
+ * @returns A keymap compiled from the given string, or `NULL` if
+ * the compilation failed.
+ *
  * @since 1.14.0 Parser is lenient by default.
  * @see `xkb_keymap_new_from_file()`
  * @memberof xkb_keymap
@@ -1496,6 +1556,9 @@ xkb_keymap_new_from_string(struct xkb_context *context, const char *string,
  *
  * This is just like `xkb_keymap_new_from_string()`, but takes a @p length
  * argument so the input string does not have to be zero-terminated.
+ *
+ * @returns A keymap compiled from the given buffer, or `NULL` if
+ * the compilation failed.
  *
  * @since 0.3.0
  * @since 1.14.0 Parser is lenient by default.
@@ -1520,12 +1583,21 @@ xkb_keymap_ref(struct xkb_keymap *keymap);
 /**
  * Release a reference on a keymap, and possibly free it.
  *
- * @param keymap The keymap.  If it is `NULL`, this function does nothing.
+ * @param[in] keymap The keymap.  If it is `NULL`, this function does nothing.
  *
  * @memberof xkb_keymap
  */
 XKB_EXPORT void
 xkb_keymap_unref(struct xkb_keymap *keymap);
+
+/** @} */
+
+/**
+ * @defgroup keymap-serialization Keymap Serialization
+ * Serializing keymaps.
+ *
+ * @{
+ */
 
 /**
  * Get the keymap as a string in the format from which it was created.
@@ -1559,13 +1631,211 @@ enum xkb_keymap_serialize_flags {
      */
     XKB_KEYMAP_SERIALIZE_KEEP_UNUSED = (1 << 1),
     /**
-     * Force all values to be explicit. This is useful mainly for debugging,
-     * as it may increase considerably the size of the serialization.
+     * Make the serializer operate in *strict* mode.
+     *
+     * This is useful mainly for debugging.
+     *
+     * When this flag is set, the following will raise an error:
+     * - Exceeded layout count for the corresponding format
+     *   (see `::XKB_ERROR_LAYOUT_COUNT_LIMIT_EXCEEDED`)
      *
      * @since 1.14.0
      */
-    XKB_KEYMAP_SERIALIZE_EXPLICIT = (1 << 2),
+    XKB_KEYMAP_SERIALIZE_STRICT_MODE = (1 << 2),
+    /**
+     * Force default values to be explicit.
+     *
+     * This is useful mainly for debugging.
+     *
+     * @since 1.14.0
+     */
+    XKB_KEYMAP_SERIALIZE_EXPLICIT_DEFAULT_VALUES = (1 << 3),
+    /**
+     * Force [virtual modifier] encoding to be explicit.
+     *
+     * This is useful mainly for debugging.
+     *
+     * @since 1.14.0
+     *
+     * [virtual modifiers]: @ref virtual-modifier-def
+     */
+    XKB_KEYMAP_SERIALIZE_EXPLICIT_VMODS = (1 << 4),
+    /**
+     * Force key values to be explicit.
+     *
+     * This is useful mainly for debugging, as it may increase considerably
+     * the size of the serialization.
+     *
+     * This is useful mainly for debugging.
+     *
+     * @since 1.14.0
+     */
+    XKB_KEYMAP_SERIALIZE_EXPLICIT_KEY_VALUES = (1 << 5),
 };
+
+/**
+ * @struct xkb_keymap_serialize_config
+ *
+ * Serialization configuration for `xkb_keymap::xkb_keymap_serialize()`.
+ *
+ * @sa `::xkb_keymap_serialize_result`
+ * @since 1.14.0
+ */
+struct xkb_keymap_serialize_config {
+    /**
+     * Size of this structure, for forward-compatibility.
+     *
+     * @sa `::XKB_ERROR_ABI_INVALID_STRUCT_SIZE`
+     * @sa `::XKB_ERROR_ABI_BACKWARD_COMPAT`
+     * @sa `::XKB_ERROR_ABI_FORWARD_COMPAT`
+     *
+     * @since 1.14.0
+     */
+    size_t size;
+    /**
+     * Mask of [serialization flags].
+     *
+     * @sa `xkb_keymap_serialize_flags`
+     *
+     * @since 1.14.0
+     *
+     * [serialization flags]: @ref xkb_keymap_serialize_flags
+     */
+    uint32_t flags;
+    /**
+     * Target [keymap format].
+     *
+     * @sa `xkb_keymap_format`
+     *
+     * @since 1.14.0
+     *
+     * [keymap format]: @ref xkb_keymap_format
+     */
+    uint32_t format;
+    /**
+     * Mask of layouts to serialize.
+     *
+     * If `0`, then all the keymap layouts are serialized.
+     *
+     * @since 1.14.0
+     */
+    xkb_layout_mask_t layouts;
+    /**
+     * @private
+     *
+     * Reserved for future extensions.
+     *
+     * @pre Must be set to `0` by the caller.
+     */
+    uint32_t reserved;
+};
+
+/**
+ * @struct xkb_keymap_serialize_result
+ *
+ * Result of `xkb_keymap::xkb_keymap_serialize()`
+ *
+ * @sa `::xkb_keymap_serialize_config`
+ * @since 1.14.0
+ */
+struct xkb_keymap_serialize_result {
+    /**
+     * Size of this structure, for forward-compatibility.
+     *
+     * @sa `::XKB_ERROR_ABI_INVALID_STRUCT_SIZE`
+     * @sa `::XKB_ERROR_ABI_BACKWARD_COMPAT`
+     * @sa `::XKB_ERROR_ABI_FORWARD_COMPAT`
+     *
+     * @since 1.14.0
+     */
+    size_t size;
+    /**
+     * A newly *allocated* keymap serialization, or `NULL` on failure.
+     *
+     * The caller of `xkb_keymap::xkb_keymap_serialize()` must free it.
+     *
+     * @since 1.14.0
+     */
+    char *serialized;
+    /**
+     * Length of #serialized, in bytes, including any terminating `NUL` byte.
+     *
+     * Valid only if the function returns `::XKB_SUCCESS`; otherwise unspecified.
+     *
+     * @since 1.14.0
+     */
+    size_t length;
+    /**
+     * Mask of the original layouts actually included in #serialized.
+     *
+     * Valid only if the function returns `::XKB_SUCCESS`; otherwise unspecified.
+     *
+     * @sa `xkb_keymap_serialize_config::layouts`
+     *
+     * @since 1.14.0
+     */
+    xkb_layout_mask_t layouts;
+    /**
+     * @private
+     *
+     * Reserved for future extensions.
+     *
+     * @pre Must be set to `0` by the caller.
+     */
+    uint32_t reserved;
+};
+
+/**
+ * Serialize a compiled keymap to a string.
+ *
+ * On success, returns a newly *allocated* serialized keymap in
+ * [`result->serialized`][serialized], together with additional metadata.
+ * It is suitable to use with `xkb_keymap_new_from_string2()`.
+ *
+ * Use this function instead of `xkb_keymap_get_as_string()` or
+ * `xkb_keymap_get_as_string2()` when more control on serializing
+ * or its result is required.
+ *
+ * @note This function enables to serialize an X11-<em>incompatible</em> keymap
+ * with more than 4 layouts to an X11-<em>compatible</em> keymap with up to 4
+ * layouts:
+ * - set [`config->format`][format] to `::XKB_KEYMAP_FORMAT_TEXT_V1`,
+ * - set up to 4 bits in [`config->layouts`][layouts] to select a subset of
+ *   layouts to serialized.
+ *
+ * @param[in]     keymap   The keymap to serialize.
+ * @param[in]     config   Configuration guiding the serialization.
+ * @param[in,out] result   Result of the serialization.
+ *
+ * @pre @p config must point to a zero-initialized struct with
+ * [`size`](@ref xkb_keymap_serialize_config::size) set to `sizeof(*config)`.
+ *
+ * @pre @p result must point to a zero-initialized struct with
+ * [`size`](@ref xkb_keymap_serialize_result::size) set to `sizeof(*result)`.
+ *
+ * @invariant The library writes only to fields of @p result that fall
+ * within `result->size`.
+ *
+ * @post If the return value is `::XKB_SUCCESS`, the caller is responsible
+ * for freeing [`result->serialized`][serialized].
+ *
+ * @post Otherwise, [`result->serialized`][serialized] is set to `NULL` and
+ * all fields of @p result beyond it are left unspecified.
+ *
+ * @returns `::XKB_SUCCESS` on success; otherwise an
+ * [error code](@ref xkb_error_code).
+ *
+ * @since 1.14.0
+ * @memberof xkb_keymap
+ *
+ * [format]: @ref xkb_keymap_serialize_config::format
+ * [layouts]: @ref xkb_keymap_serialize_config::layouts
+ * [serialized]: @ref xkb_keymap_serialize_result::serialized
+ */
+XKB_EXPORT enum xkb_error_code
+xkb_keymap_serialize(const struct xkb_keymap *keymap,
+                     const struct xkb_keymap_serialize_config *config,
+                     struct xkb_keymap_serialize_result *result);
 
 /**
  * Get the compiled keymap as a string.
@@ -1576,6 +1846,7 @@ enum xkb_keymap_serialize_flags {
  * @since 1.12.0: Drop unused types and compatibility entries and do not
  * pretty-print.
  *
+ * @sa `xkb_keymap::xkb_keymap_serialize()`
  * @sa `xkb_keymap::xkb_keymap_get_as_string2()`
  * @memberof xkb_keymap
  */
@@ -1586,12 +1857,12 @@ xkb_keymap_get_as_string(struct xkb_keymap *keymap,
 /**
  * Get the compiled keymap as a string.
  *
- * @param keymap The keymap to get as a string.
- * @param format The keymap format to use for the string.  You can pass
+ * @param[in] keymap The keymap to get as a string.
+ * @param[in] format The keymap format to use for the string.  You can pass
  * in the special value `::XKB_KEYMAP_USE_ORIGINAL_FORMAT` to use the format
  * from which the keymap was originally created. When used as an *interchange*
  * format such as Wayland <code>[xkb_v1]</code>, the format should be explicit.
- * @param flags  Optional flags to control the serialization, or 0.
+ * @param[in] flags  Optional flags to control the serialization, or 0.
  *
  * @returns The keymap as a `NULL`-terminated string, or `NULL` if unsuccessful.
  *
@@ -1603,6 +1874,7 @@ xkb_keymap_get_as_string(struct xkb_keymap *keymap,
  *
  * @since 1.12.0
  *
+ * @sa `xkb_keymap_serialize()`
  * @sa `xkb_keymap_get_as_string()`
  * @sa `xkb_keymap_new_from_string()`
  * @memberof xkb_keymap
@@ -1697,8 +1969,8 @@ enum xkb_keymap_key_iterator_flags {
  * xkb_keymap_key_iterator_destroy(iter);
  * ```
  *
- * @param keymap The keymap to iterate over.
- * @param flags  Flags to control the iterator behavior, or 0.
+ * @param[in] keymap The keymap to iterate over.
+ * @param[in] flags  Flags to control the iterator behavior, or 0.
  *
  * @returns A new keys iterator, or `NULL` on failure.
  *
@@ -1716,7 +1988,7 @@ xkb_keymap_key_iterator_new(struct xkb_keymap *keymap,
 /**
  * Free a keymap’s keys iterator.
  *
- * @param iter The iterator to free. If it is `NULL`, do nothing.
+ * @param[in] iter The iterator to free. If it is `NULL`, do nothing.
  *
  * @sa `xkb_keymap_key_iterator_new()`
  * @since 1.14.0
@@ -1734,7 +2006,7 @@ xkb_keymap_key_iterator_destroy(struct xkb_keymap_key_iterator *iter);
  * If a keymap is sparse, this function may be called fewer than
  * `max_keycode - min_keycode + 1` times.
  *
- * @param iter The iterator to use.
+ * @param[in,out] iter The iterator to use.
  *
  * @returns A valid [keycode], otherwise `::XKB_KEYCODE_INVALID` in case there
  * are no more entries.
@@ -1781,8 +2053,8 @@ xkb_keymap_key_for_each(struct xkb_keymap *keymap, xkb_keymap_key_iter_t iter,
  * This function always returns the canonical name of the key (see
  * description in `xkb_keycode_t`).
  *
- * @param keymap  The keymap to query.
- * @param key     The key to query.
+ * @param[in] keymap  The keymap to query.
+ * @param[in] key     The key to query.
  *
  * @returns The key name. If no key with this keycode exists,
  * returns `NULL`.
@@ -1954,8 +2226,8 @@ xkb_keymap_led_get_index(struct xkb_keymap *keymap, const char *name);
  * smaller.  It is the appropriate value to use when iterating over the
  * layouts of a key.
  *
- * @param keymap  The keymap to query.
- * @param key     The key to query.
+ * @param[in] keymap  The keymap to query.
+ * @param[in] key     The key to query.
  *
  * @returns The number of layouts corresponding to the given key if it is valid
  * in the given keymap, otherwise 0 if the key is undefined or unbound.
@@ -2252,8 +2524,9 @@ enum xkb_event_type {
 /**
  * Get the [type](@ref xkb_event_type) of an event.
  *
- * @param event The event to process.
- * @returns     The event’s type
+ * @param[in] event The event to process.
+ *
+ * @returns The event’s type.
  *
  * @since 1.14.0
  *
@@ -2267,13 +2540,15 @@ xkb_event_get_type(const struct xkb_event *event);
  * `::XKB_EVENT_TYPE_KEY_DOWN`, `::XKB_EVENT_TYPE_KEY_REPEATED` or
  * `::XKB_EVENT_TYPE_KEY_UP`.
  *
- * @param event The event to process.
+ * @param[in] event The event object to process.
  *
- * @returns For an event of type `::XKB_EVENT_TYPE_KEY_DOWN` or
- * `::XKB_EVENT_TYPE_KEY_REPEATED` or `::XKB_EVENT_TYPE_KEY_UP`,
- * returns the corresponding keycode.
- * @returns
- * The result is *undefined* if the given event has another type.
+ * @pre The event must be of one of the following types:
+ * - `::XKB_EVENT_TYPE_KEY_DOWN`
+ * - `::XKB_EVENT_TYPE_KEY_REPEATED`
+ * - `::XKB_EVENT_TYPE_KEY_UP`
+ * Otherwise the result is *undefined*.
+ *
+ * @returns The keycode corresponding to the event.
  *
  * @since 1.14.0
  *
@@ -2394,13 +2669,13 @@ enum xkb_state_component {
  * to a [state event](@ref xkb_event) of type
  * `::XKB_EVENT_TYPE_COMPONENTS_CHANGE` .
  *
- * @param event The event to process.
+ * @param[in] event The event object to process.
  *
- * @returns For an event of type `::XKB_EVENT_TYPE_COMPONENTS_CHANGE`,
- * returns the corresponding mask of state components that have changed.
+ * @pre The event must be of type `::XKB_EVENT_TYPE_COMPONENTS_CHANGE`.
+ * Otherwise the result is *undefined*.
+ *
+ * @returns The corresponding mask of state components that have changed.
  * If nothing in the state has changed, returns 0.
- * @returns
- * The result is *undefined* if the given event has another type.
  *
  * @since 1.14.0
  *
@@ -2436,7 +2711,7 @@ enum xkb_keyboard_control_flags {
      * e.g. the user can first press a modifier, release it, then press another
      * key.
      *
-     * @sa `::XKB_A11Y_LATCH_TO_LOCK`
+     * @sa `::XKB_A11Y_STICKY_KEYS_LATCH_TO_LOCK`
      * @since 1.14.0
      *
      * [set]:   @ref depressed-mod-def
@@ -2498,14 +2773,15 @@ enum xkb_keyboard_control_flags {
  * corresponding to a [state event](@ref xkb_event) of type
  * `::XKB_EVENT_TYPE_COMPONENTS_CHANGE` .
  *
- * @param event      The state event.
- * @param components A mask of the keyboard control state components to
+ * @param[in] event      The event object to process.
+ * @param[in] components A mask of the keyboard control state components to
  * serialize. State components other than `::XKB_STATE_CONTROLS` are ignored.
  *
- * @returns For an event of type `::XKB_EVENT_TYPE_COMPONENTS_CHANGE`
- * returns the corresponding `xkb_keyboard_control_flags` mask.
- * @returns
- * The result is *undefined* if the given event has another type.
+ * @pre The event must be of type `::XKB_EVENT_TYPE_COMPONENTS_CHANGE`.
+ * Otherwise the result is *undefined*.
+ *
+ * @returns The corresponding [control mask](@ref xkb_keyboard_control_flags)
+ * representing the given components of the *boolean controls* state.
  *
  * @since 1.14.0
  *
@@ -2522,17 +2798,17 @@ xkb_event_serialize_enabled_controls(const struct xkb_event *event,
  * corresponding to a [state event](@ref xkb_event) of type
  * `::XKB_EVENT_TYPE_COMPONENTS_CHANGE` .
  *
- * @param event      The state event.
- * @param components A mask of the modifier state components to serialize.
+ * @param[in] event      The event object to process.
+ * @param[in] components A mask of the modifier state components to serialize.
  * State components other than `XKB_STATE_MODS_*` are ignored.
  * If `::XKB_STATE_MODS_EFFECTIVE` is included, all other state components are
  * ignored.
  *
- * @returns For an event of type `::XKB_EVENT_TYPE_COMPONENTS_CHANGE`
- * returns the corresponding `xkb_mod_mask_t` mask representing the given
- * components of the modifier state.
- * @returns
- * The result is *undefined* if the given event has another type.
+ * @pre The event must be of type `::XKB_EVENT_TYPE_COMPONENTS_CHANGE`.
+ * Otherwise the result is *undefined*.
+ *
+ * @returns The corresponding [modifier mask](@ref xkb_mod_mask_t) representing
+ * the given components of the *modifier* state.
  *
  * @since 1.14.0
  *
@@ -2547,17 +2823,17 @@ xkb_event_serialize_mods(const struct xkb_event *event,
  * corresponding to a [state event](@ref xkb_event) of type
  * `::XKB_EVENT_TYPE_COMPONENTS_CHANGE` .
  *
- * @param event      The state event.
- * @param components A mask of the layout state components to serialize.
+ * @param[in] event      The event object to process.
+ * @param[in] components A mask of the layout state components to serialize.
  * State components other than `XKB_STATE_LAYOUT_*` are ignored.
  * If `::XKB_STATE_LAYOUT_EFFECTIVE` is included, all other state components are
  * ignored.
  *
- * @returns For an event of type `::XKB_EVENT_TYPE_COMPONENTS_CHANGE`
- * returns the corresponding layout index representing the given components of
- * the layout state.
- * @returns
- * The result is *undefined* if the given event has another type.
+ * @pre The event must be of type `::XKB_EVENT_TYPE_COMPONENTS_CHANGE`.
+ * Otherwise the result is *undefined*.
+ *
+ * @returns The corresponding [layout index](@ref xkb_layout_index_t)
+ * representing the given components of the *layout* state.
  *
  * @since 1.14.0
  *
@@ -2606,8 +2882,8 @@ enum xkb_events_flags {
 /**
  * Create a new [event](@ref xkb_event) batch.
  *
- * @param context The context in which to create the batch.
- * @param flags   Optional flags for the batch, or 0.
+ * @param[in] context The context in which to create the batch.
+ * @param[in] flags   Optional flags for the batch, or 0.
  *
  * @returns A new event batch, or `NULL` on failure.
  *
@@ -2625,7 +2901,7 @@ xkb_events_new_batch(struct xkb_context *context, enum xkb_events_flags flags);
 /**
  * Free an event collection.
  *
- * @param events
+ * @param[in] events
  *     The event collection to free.
  *     If it is `NULL`, this function does nothing.
  *
@@ -2641,7 +2917,7 @@ xkb_events_destroy(struct xkb_events *events);
 /**
  * Get the next event from an event collection.
  *
- * @param events The event collection.
+ * @param[in] events The event collection.
  *
  * @returns The next event, or `NULL` if there are no more events to read.
  *
@@ -2653,53 +2929,98 @@ XKB_EXPORT const struct xkb_event *
 xkb_events_next(struct xkb_events *events);
 
 /**
- * @struct xkb_machine_options
- * Opaque options object to configure an `xkb_machine`.
+ * @struct xkb_machine_builder
+ * Opaque builder object to configure an `xkb_machine`.
  *
- * Create with `xkb_machine_options_new()`, configure with the
- * `xkb_machine_options_*` functions, then pass to
+ * Create with `xkb_machine_builder_new()`, configure with the
+ * `xkb_machine_builder_*` functions, then build the state machine with
  * `xkb_machine::xkb_machine_new()`.
- * The options object may be destroyed immediately after
+ * The builder object may be reused to create multiple `xkb_machine` objects
+ * and destroyed when no longer needed. If a single `xkb_machine` object is
+ * built, then the builder may be destroyed immediately after
  * `xkb_machine::xkb_machine_new()` returns.
  *
  * @since 1.14.0
  *
- * @sa `xkb_machine_options::xkb_machine_options_new()`
+ * @sa `xkb_machine_builder::xkb_machine_builder_new()`
  * @sa `xkb_machine::xkb_machine_new()`
  */
-struct xkb_machine_options;
+struct xkb_machine_builder;
 
 /**
- * Create a new `xkb_machine` options object.
- *
- * @param context The context in which to create the options.
- *
- * @returns A new `xkb_machine` options object, or `NULL` on failure.
+ * @enum xkb_machine_builder_flags
+ * Flags for `xkb_machine_builder::xkb_machine_builder_new()`.
  *
  * @since 1.14.0
- *
- * @memberof xkb_machine_options
  */
-XKB_EXPORT struct xkb_machine_options *
-xkb_machine_options_new(struct xkb_context *context);
+enum xkb_machine_builder_flags {
+    /**
+     * Do not apply any flags.
+     *
+     * @since 1.14.0
+     */
+    XKB_MACHINE_BUILDER_NO_FLAGS = 0,
+};
 
 /**
- * Free a `xkb_machine` options object.
+ * Create a new `xkb_machine` builder object.
+ * `xkb_machine` objects can then be created from the builder using
+ * `xkb_machine::xkb_machine_new()`.
  *
- * @param options The `xkb_machine` options. If it is `NULL`, this function does
- * nothing.
+ * @param[in] keymap  The keymap which the state machine will use.
+ * @param[in] flags   Flags to control the builder behavior, or 0.
+ *
+ * @returns A new `xkb_machine` builder object, or `NULL` on failure.
  *
  * @since 1.14.0
  *
- * @memberof xkb_machine_options
+ * @sa `xkb_machine_builder_destroy()`
+ * @sa `xkb_machine::xkb_machine_new()`
+ *
+ * @memberof xkb_machine_builder
+ */
+XKB_EXPORT struct xkb_machine_builder *
+xkb_machine_builder_new(struct xkb_keymap *keymap,
+                        enum xkb_machine_builder_flags flags);
+
+/**
+ * Free a `xkb_machine` builder object.
+ *
+ * @param[in] builder The `xkb_machine` builder. If it is `NULL`, this function
+ *                    does nothing.
+ *
+ * @since 1.14.0
+ *
+ * @sa `xkb_machine_builder_new()`
+ *
+ * @memberof xkb_machine_builder
  */
 XKB_EXPORT void
-xkb_machine_options_destroy(struct xkb_machine_options *options);
+xkb_machine_builder_destroy(struct xkb_machine_builder *builder);
+
+/**
+ * Get the keymap which a `xkb_machine_builder` object is using.
+ *
+ * @param[in] builder The state machine builder object.
+ *
+ * @returns The keymap which was passed to `xkb_machine_builder_new()` when
+ * creating this `xkb_machine_builder` object.
+ *
+ * @warning This function does not take a new reference on the keymap; you must
+ * explicitly reference it yourself if you plan to use it beyond the
+ * lifetime of the `xkb_machine_builder` object.
+ *
+ * @since 1.14.0
+ *
+ * @memberof xkb_machine_builder
+ */
+XKB_EXPORT struct xkb_keymap *
+xkb_machine_builder_get_keymap(const struct xkb_machine_builder *builder);
 
 /**
  * @enum xkb_a11y_flags
  * Flags for
- * `xkb_machine_options::xkb_machine_options_update_a11y_flags()`.
+ * `xkb_machine_builder::xkb_machine_builder_update_a11y_flags()`.
  *
  * These flags configure the accessibility (*a11y*) features.
  *
@@ -2713,7 +3034,20 @@ enum xkb_a11y_flags {
      */
     XKB_A11Y_NO_FLAGS = 0,
     /**
-     * If both `::XKB_A11Y_LATCH_TO_LOCK` and
+     * If both `::XKB_A11Y_STICKY_KEYS_NO_SIMULTANEOUS_KEYS` and
+     * `::XKB_KEYBOARD_CONTROL_A11Y_STICKY_KEYS` are activated, they enable
+     * users to deactivate [sticky keys] whenever two keys or more are pressed
+     * simultaneously.
+     *
+     * @sa `::XKB_KEYBOARD_CONTROL_A11Y_STICKY_KEYS`
+     * @since 1.14.0
+     *
+     * [sticky keys]: @ref XKB_KEYBOARD_CONTROL_A11Y_STICKY_KEYS
+     * @since 1.14.0
+     */
+    XKB_A11Y_STICKY_KEYS_NO_SIMULTANEOUS_KEYS = (1 << 0),
+    /**
+     * If both `::XKB_A11Y_STICKY_KEYS_LATCH_TO_LOCK` and
      * `::XKB_KEYBOARD_CONTROL_A11Y_STICKY_KEYS` are activated, they enable
      * users to [lock] modifier keys without requiring special locking keys.
      * The user can press a [latch] modifier twice in a row to lock it, and
@@ -2725,7 +3059,7 @@ enum xkb_a11y_flags {
      * [latch]: @ref latched-mod-def
      * [lock]:  @ref locked-mod-def
      */
-    XKB_A11Y_LATCH_TO_LOCK = (1 << 0),
+    XKB_A11Y_STICKY_KEYS_LATCH_TO_LOCK = (1 << 1),
     /**
      * Without this option, the [latch] keys are only triggers if keys are
      * strictly *sequentially tapped*, e.g.:
@@ -2743,7 +3077,7 @@ enum xkb_a11y_flags {
      * 5. `A` ↓
      * 6. `A` ↑
      *
-     * This option relaxes the strict sequence requirement and enable to operate
+     * This option relaxes the strict sequence requirement and enables operating
      * keys that do not break latches *simultaneously* with a [latch] key, e.g.:
      * 1. `ISO_Level2_Latch` ↓
      * 2. `ISO_Level3_Latch` ↓
@@ -2759,33 +3093,34 @@ enum xkb_a11y_flags {
      *
      * [latch]: @ref latched-mod-def
      */
-    XKB_A11Y_LATCH_SIMULTANEOUS_KEYS = (1 << 1),
+    XKB_A11Y_LATCH_SIMULTANEOUS_KEYS = (1 << 2),
 };
 
 /**
- * Update the accessibility flags of an `xkb_machine_options` object.
+ * Update the accessibility flags of an `xkb_machine_builder` object.
  *
- * @param options The `state_machine` options object to modify.
- * @param affect  Accessibility flags to modify.
- * @param flags   Accessibility flags to set or unset. Only the flags in
- * @p affect are considered.
+ * @param[in,out] builder The `xkb_machine` builder object to modify.
+ * @param[in]     affect  Accessibility flags to modify.
+ * @param[in]     flags   Accessibility flags to set or unset.
+ *                        Flags in @p affect but not in @p flags are cleared.
+ *                        Flags outside @p affect are not changed.
  *
  * @returns `::XKB_SUCCESS` on success, otherwise an error code.
  *
  * @since 1.14.0
  *
- * @memberof xkb_machine_options
+ * @memberof xkb_machine_builder
  */
 XKB_EXPORT enum xkb_error_code
-xkb_machine_options_update_a11y_flags(
-    struct xkb_machine_options *options,
+xkb_machine_builder_update_a11y_flags(
+    struct xkb_machine_builder *builder,
     enum xkb_a11y_flags affect,
     enum xkb_a11y_flags flags
 );
 
 /**
  * Remap a modifier combination, e.g. to make `Control+Alt` act as
- * `LevelThree` (`AltGr`). This help improving *compatibility* across platforms.
+ * `LevelThree` (`AltGr`). This helps improve *compatibility* across platforms.
  *
  * The remapping takes effect only using
  * `xkb_machine::xkb_machine_process_key()` and under certain
@@ -2797,24 +3132,26 @@ xkb_machine_options_update_a11y_flags(
  * - There is no other remapping entry with the source modifiers being a
  *   superset of this entry. E.g. `Control+Alt` has priority over `Control`.
  *
- * @param options The `state_machine` options object to modify.
- * @param source  Modifier combination to remap, using their [encoding].
- *                Must be non-zero, unless both @p source and @p target are 0
- *                to clear all entries.
- * @param target  Modifier combination to remap to, using their [encoding],
- *                or 0 to remove the entry for @p source. If both @p source and
- *                @p target are 0, all entries are cleared.
+ * @param[in,out] builder The `xkb_machine` builder object to modify.
+ * @param[in]     source  Modifier combination to remap, using their [encoding].
+ *                        Must be non-zero, unless both @p source and @p target
+ *                        are 0 to clear all entries.
+ * @param[in]     target  Modifier combination to remap to, using their
+ *                        [encoding], or 0 to remove the entry for @p source.
+ *                        If both @p source and @p target are 0, all entries are
+ *                        cleared.
  *
  * @returns `::XKB_SUCCESS` on success, otherwise an error code.
  *
  * Example:
  *
  * ```c
+ * struct xkb_keymap *keymap = xkb_machine_builder_get_keymap(builder);
  * // Remap Control+Alt to LevelThree (AltGr)
  * const xkb_mod_mask_t ctrl = xkb_keymap_mod_get_mask(keymap, XKB_MOD_NAME_CTRL);
  * const xkb_mod_mask_t alt = xkb_keymap_mod_get_mask(keymap, XKB_VMOD_NAME_ALT);
  * const xkb_mod_mask_t level3 = xkb_keymap_mod_get_mask(keymap, XKB_VMOD_NAME_LEVEL3);
- * if (xkb_machine_options_remap_mods(options, ctrl | alt, level3)) {
+ * if (xkb_machine_builder_remap_mods(builder, ctrl | alt, level3)) {
  *     // handle error
  *     …
  * }
@@ -2822,68 +3159,67 @@ xkb_machine_options_update_a11y_flags(
  *
  * @since 1.14.0
  *
- * @memberof xkb_machine_options
+ * @memberof xkb_machine_builder
  *
  * [encoding]: @ref modifiers-encoding
  */
 XKB_EXPORT enum xkb_error_code
-xkb_machine_options_remap_mods(
-    struct xkb_machine_options *options,
+xkb_machine_builder_remap_mods(
+    struct xkb_machine_builder *builder,
     xkb_mod_mask_t source,
     xkb_mod_mask_t target
 );
 
 /**
- * Set the modifiers that trigger shortcuts keyboard layout override.
+ * Set the modifiers that trigger the keyboard shortcut overrides.
  *
  * When any of the specified modifiers is active, the effective layout
  * is substituted according to the mapping set by
- * `xkb_machine_options_remap_shortcut_layout()`.
+ * `xkb_machine_builder_remap_shortcut_layout()`.
  * This ensures a consistent user experience with keyboard shortcuts
  * across the layouts.
  *
- * @param[in,out] options The `state_machine` options object to modify.
+ * @param[in,out] builder The `xkb_machine` builder object to modify.
  * @param[in]     affect  Modifiers to consider, using their [encoding].
- *                        Only modifiers present in this mask are modified
- *                        by @p mask.
- * @param[in]     mask    Modifiers to set, using their [encoding].
- *                        Only the modifiers in @p affect are considered.
+ * @param[in]     mask    Modifiers to set or unset, using their [encoding].
+ *                        Modifiers in @p affect but not in @p mask are cleared.
+ *                        Modifiers outside @p affect are not changed.
  *
  * @returns `::XKB_SUCCESS` on success, otherwise an error code.
  *
- * @sa `xkb_machine_options_remap_shortcut_layout()`
+ * @sa `xkb_machine_builder_remap_shortcut_layout()`
  * @sa `xkb_keymap::xkb_keymap_mod_get_mask2()`
  * @since 1.14.0
- * @memberof xkb_machine_options
+ * @memberof xkb_machine_builder
  *
  * [encoding]: @ref modifiers-encoding
  */
 XKB_EXPORT enum xkb_error_code
-xkb_machine_options_update_shortcut_mods(struct xkb_machine_options *options,
+xkb_machine_builder_update_shortcut_mods(struct xkb_machine_builder *builder,
                                          xkb_mod_mask_t affect,
                                          xkb_mod_mask_t mask);
 
 /**
  * Set a layout substitution for the shortcut layout override.
  *
- * When any modifier set via `xkb_machine_options_update_shortcut_mods()` is
+ * When any modifier set via `xkb_machine_builder_update_shortcut_mods()` is
  * active, the effective layout @p source is substituted with layout @p target
  * in key processing. This allows shortcuts defined in layout @p target
  * (typically a Latin layout) to remain reachable when layout @p source is
  * active.
  *
- * @param[in,out] options The `state_machine` options object to modify.
+ * @param[in,out] builder The `xkb_machine` builder object to modify.
  * @param[in]     source  Source layout to substitute.
  * @param[in]     target  Target layout to use instead of @p source.
  *
  * @returns `::XKB_SUCCESS` on success, otherwise an error code.
  *
- * @sa `xkb_machine_options_update_shortcut_mods()`
  * @since 1.14.0
- * @memberof xkb_machine_options
+ * @sa `xkb_machine_builder_update_shortcut_mods()`
+ * @memberof xkb_machine_builder
  */
 XKB_EXPORT enum xkb_error_code
-xkb_machine_options_remap_shortcut_layout(struct xkb_machine_options *options,
+xkb_machine_builder_remap_shortcut_layout(struct xkb_machine_builder *builder,
                                           xkb_layout_index_t source,
                                           xkb_layout_index_t target);
 
@@ -2894,26 +3230,26 @@ xkb_machine_options_remap_shortcut_layout(struct xkb_machine_options *options,
  * should not run a state machine locally: instead they should use the
  * `xkb_state` API and process server state update using
  * `xkb_state::xkb_state_update_mask()`.
- * See @ref server-client-state for  further information.
+ * See @ref server-client-state for further information.
  *
- * @param keymap  The keymap which the state machine will use.
- * @param options The options to configure the state machine, or `NULL` to use
- * the defaults.
+ * @param[in] builder The [builder](@ref xkb_machine_builder) object from which
+ *                    to create the state machine.
  *
  * @returns A new keyboard state machine object, or `NULL` on failure.
  *
  * @since 1.14.0
  *
+ * @sa `xkb_machine_builder::xkb_machine_builder_new()`
+ *
  * @memberof xkb_machine
  */
 XKB_EXPORT struct xkb_machine *
-xkb_machine_new(struct xkb_keymap *keymap,
-                const struct xkb_machine_options *options);
+xkb_machine_new(const struct xkb_machine_builder *builder);
 
 /**
  * Take a new reference on a `xkb_machine` object.
  *
- * @param machine The state machine.
+ * @param[in] machine The state machine.
  *
  * @returns The passed in object.
  *
@@ -2927,7 +3263,7 @@ xkb_machine_ref(struct xkb_machine *machine);
 /**
  * Release a reference on a `xkb_machine` object, and possibly free it.
  *
- * @param machine The state machine.  If it is `NULL`, this function does nothing.
+ * @param[in] machine The state machine.  If it is `NULL`, this function does nothing.
  *
  * @since 1.14.0
  *
@@ -2939,10 +3275,12 @@ xkb_machine_unref(struct xkb_machine *machine);
 /**
  * Get the keymap which a `xkb_machine` object is using.
  *
- * @param machine The state machine.
+ * @param[in] machine The state machine.
  *
- * @returns The keymap which was passed to `xkb_machine_new()` when
- * creating this `xkb_machine` object.
+ * @returns The keymap which was used to create the `xkb_machine` object, i.e.
+ * the keymap passed to `xkb_machine_builder::xkb_machine_builder_new()` when
+ * creating the corresponding [builder](@ref xkb_machine_builder) used in
+ * `xkb_machine_new()`.
  *
  * @warning This function does not take a new reference on the keymap; you must
  * explicitly reference it yourself if you plan to use it beyond the
@@ -2983,7 +3321,7 @@ enum xkb_key_direction {
  * The produced events form a single *frame*.
  *
  * Use this function for in-band (device) inputs.
- * Use `xkb_machine_update_synthetic()` instead to update the state machine in
+ * Use `xkb_machine_process_synthetic()` instead to update the state machine in
  * response to out-of-band (non-device) inputs, such as UI layout switchers or
  * accessibility settings changes.
  *
@@ -3002,7 +3340,7 @@ enum xkb_key_direction {
  *
  * @since 1.14.0
  *
- * @sa `xkb_machine_update_synthetic()`
+ * @sa `xkb_machine_process_synthetic()`
  *
  * @memberof xkb_machine
  *
@@ -3033,6 +3371,33 @@ xkb_machine_process_key(struct xkb_machine *machine,
  * - `::XKB_STATE_LAYOUT_LOCKED`  → `locked_layout`
  * - `::XKB_STATE_CONTROLS`       → `affect_controls`, `controls`
  *
+ * @note This struct uses a **size-based versioning** scheme to allow
+ * forward and compatibility between callers and the library:
+ * <dl>
+ * <dt>Older callers (smaller struct)</dt>
+ * <dd>
+ *   Trailing fields unknown to the caller default to zero in the library.
+ * </dd>
+ * <dt>Newer callers (larger struct)</dt>
+ * <dd>
+ *   Accepted only if all trailing bytes unknown to the library are zero.
+ * </dd>
+ * </dl>
+ *
+ * @pre The struct MUST be initialized with `memset()` before setting any
+ * fields:
+ * ```c
+ * struct xkb_state_components_update update;
+ * memset(&update, 0, sizeof(update));
+ * update.size = sizeof(update);
+ * update.components = …;
+ * ```
+ *
+ * @invariant #size MUST be explicitly set to
+ * `sizeof(struct xkb_state_components_update)`.
+ * @invariant All bytes of the struct, including padding, MUST remain zero
+ * except for *explicitly* assigned fields.
+ *
  * @since 1.14.0
  *
  * @sa `xkb_state_update`
@@ -3041,9 +3406,11 @@ struct xkb_state_components_update {
     /**
      * Size of this structure, for forward-compatibility.
      *
-     * Must be set to `sizeof(struct xkb_state_components_update)`.
-     * If the caller’s size exceeds the library’s (e.g. version mismatch),
-     * an error is returned unless all extra bytes are zero.
+     * @sa `::XKB_ERROR_ABI_INVALID_STRUCT_SIZE`
+     * @sa `::XKB_ERROR_ABI_BACKWARD_COMPAT`
+     * @sa `::XKB_ERROR_ABI_FORWARD_COMPAT`
+     *
+     * @since 1.14.0
      */
     size_t size;
     /**
@@ -3057,36 +3424,56 @@ struct xkb_state_components_update {
      * - `::XKB_STATE_CONTROLS`
      *
      * Other components are ignored.
+     *
+     * @sa `xkb_state_component`
+     *
+     * @since 1.14.0
      */
-    enum xkb_state_component components;
+    uint32_t components;
     /**
-     * Mask of latched modifiers to affect.
+     * Mask of [latched modifiers] to affect.
      *
      * Only modifiers present in this mask are considered when updating
      * `latched_mods`. Only considered if `::XKB_STATE_MODS_LATCHED` is
      * set in `components`.
+     *
+     * @since 1.14.0
+     *
+     * [latched modifiers]: @ref latched-mod-def
      */
     xkb_mod_mask_t affect_latched_mods;
     /**
-     * Modifiers to set as latched or unlatched.
+     * Modifiers to set as [latched] or unlatched.
      *
      * Only modifiers in `affect_latched_mods` are considered. Only
      * considered if `::XKB_STATE_MODS_LATCHED` is set in `components`.
+     *
+     * @since 1.14.0
+     *
+     * [latched]: @ref latched-mod-def
      */
     xkb_mod_mask_t latched_mods;
     /**
-     * Mask of locked modifiers to affect.
+     * Mask of [locked modifiers] to affect.
      *
      * Only modifiers present in this mask are considered when updating
      * `locked_mods`. Only considered if `::XKB_STATE_MODS_LOCKED` is
      * set in `components`.
+     *
+     * @since 1.14.0
+     *
+     * [locked modifiers]: @ref locked-mod-def
      */
     xkb_mod_mask_t affect_locked_mods;
     /**
-     * Modifiers to set as locked or unlocked.
+     * Modifiers to set as [locked] or unlocked.
      *
      * Only modifiers in `affect_locked_mods` are considered. Only
      * considered if `::XKB_STATE_MODS_LOCKED` is set in `components`.
+     *
+     * @since 1.14.0
+     *
+     * [locked]: @ref locked-mod-def
      */
     xkb_mod_mask_t locked_mods;
     /**
@@ -3096,7 +3483,9 @@ struct xkb_state_components_update {
      * range according to the current out-of-range layout policy. Only
      * considered if `::XKB_STATE_LAYOUT_LATCHED` is set in `components`.
      *
-     * @sa xkb_layout_index_t
+     * @sa `xkb_layout_index_t`
+     *
+     * @since 1.14.0
      */
     int32_t latched_layout;
     /**
@@ -3106,28 +3495,47 @@ struct xkb_state_components_update {
      * range according to the current out-of-range layout policy. Only
      * considered if `::XKB_STATE_LAYOUT_LOCKED` is set in `components`.
      *
-     * @sa xkb_layout_index_t
+     * @sa `xkb_layout_index_t`
+     *
+     * @since 1.14.0
      */
     int32_t locked_layout;
     /**
-     * Boolean keyboard controls to affect.
+     * Mask of boolean [keyboard controls] to affect.
      *
      * Only controls present in this mask are considered when updating
      * `controls`. Only considered if `::XKB_STATE_CONTROLS` is set in
      * `components`.
      *
      * @sa `xkb_keyboard_control_flags`
+     *
+     * @since 1.14.0
+     *
+     * [keyboard controls]: @ref xkb_keyboard_control_flags
      */
-    enum xkb_keyboard_control_flags affect_controls;
+    uint32_t affect_controls;
     /**
-     * Boolean keyboard controls to enable or disable.
+     * Mask of boolean [keyboard controls] to enable or disable.
      *
      * Only controls in `affect_controls` are considered. Only considered
      * if `::XKB_STATE_CONTROLS` is set in `components`.
      *
      * @sa `xkb_keyboard_control_flags`
+     *
+     * @since 1.14.0
+     *
+     * [keyboard controls]: @ref xkb_keyboard_control_flags
      */
-    enum xkb_keyboard_control_flags controls;
+    uint32_t controls;
+
+    /**
+     * @private
+     *
+     * Reserved for future extensions.
+     *
+     * @pre Must be set to `0` by the caller.
+     */
+    uint32_t reserved;
 };
 
 /**
@@ -3165,6 +3573,33 @@ enum xkb_layout_out_of_range_policy {
  * If `policy` is `::XKB_LAYOUT_OUT_OF_RANGE_REDIRECT`, `redirect` specifies
  * the target layout index; otherwise `redirect` is ignored.
  *
+ * @note This struct uses a **size-based versioning** scheme to allow
+ * forward and backward compatibility between callers and the library:
+ * <dl>
+ * <dt>Older callers (smaller struct)</dt>
+ * <dd>
+ *   Trailing fields unknown to the caller default to zero in the library.
+ * </dd>
+ * <dt>Newer callers (larger struct)</dt>
+ * <dd>
+ *   Accepted only if all trailing bytes unknown to the library are zero.
+ * </dd>
+ * </dl>
+ *
+ * @pre The struct MUST be initialized with `memset()` before setting any
+ * fields:
+ * ```c
+ * struct xkb_layout_policy_update update;
+ * memset(&update, 0, sizeof(update));
+ * update.size = sizeof(update);
+ * update.policy = …;
+ * ```
+ *
+ * @invariant #size MUST be explicitly set to
+ * `sizeof(struct xkb_layout_policy_update)`.
+ * @invariant All bytes of the struct, including padding, MUST remain zero
+ * except for *explicitly* assigned fields.
+ *
  * @since 1.14.0
  *
  * @sa `xkb_layout_out_of_range_policy`
@@ -3174,20 +3609,28 @@ struct xkb_layout_policy_update {
     /**
      * Size of this structure, for forward-compatibility.
      *
-     * Must be set to `sizeof(struct xkb_layout_policy_update)`.
-     * If the caller’s size exceeds the library’s (e.g. version mismatch),
-     * an error is returned unless all extra bytes are zero.
+     * @sa `::XKB_ERROR_ABI_INVALID_STRUCT_SIZE`
+     * @sa `::XKB_ERROR_ABI_BACKWARD_COMPAT`
+     * @sa `::XKB_ERROR_ABI_FORWARD_COMPAT`
+     *
+     * @since 1.14.0
      */
     size_t size;
     /**
-     * Policy to use to handle out-of-range layout indices.
+     * [Policy] to use to handle out-of-range layout indices.
      *
      * @sa `xkb_layout_out_of_range_policy`
+     *
+     * @since 1.14.0
+     *
+     * [Policy]: @ref xkb_layout_out_of_range_policy
      */
-    enum xkb_layout_out_of_range_policy policy;
+    uint32_t policy;
     /**
      * Layout index to redirect to when `policy` is
      * `::XKB_LAYOUT_OUT_OF_RANGE_REDIRECT`. Ignored otherwise.
+     *
+     * @since 1.14.0
      */
     xkb_layout_index_t redirect;
 };
@@ -3206,32 +3649,64 @@ struct xkb_layout_policy_update {
  *
  * A `NULL` pointer means “not set / no change”.
  *
- * @since 1.14.0
+ * @note This struct uses a **size-based versioning** scheme to allow
+ * forward and backward compatibility between callers and the library:
+ * <dl>
+ * <dt>Older callers (smaller struct)</dt>
+ * <dd>
+ *   Trailing fields unknown to the caller default to zero in the library.
+ * </dd>
+ * <dt>Newer callers (larger struct)</dt>
+ * <dd>
+ *   Accepted only if all trailing bytes unknown to the library are zero.
+ * </dd>
+ * </dl>
+ *
+ * @pre The struct MUST be initialized with `memset()` before setting any
+ * fields:
+ * ```c
+ * struct xkb_state_update update;
+ * memset(&update, 0, sizeof(update));
+ * update.size = sizeof(update);
+ * update.components = …;
+ * ```
+ *
+ * @invariant #size MUST be explicitly set to `sizeof(struct xkb_state_update)`.
+ * @invariant All bytes of the struct, including padding, MUST remain zero
+ * except for *explicitly* assigned fields.
  *
  * @sa `xkb_state::xkb_state_update_synthetic()`
  * @sa `xkb_machine::xkb_machine_process_synthetic()`
  * @sa `xkb_state_components_update`
  * @sa `xkb_layout_policy_update`
+ *
+ * @since 1.14.0
  */
 struct xkb_state_update {
     /**
      * Size of this structure, for forward-compatibility.
      *
-     * Must be set to `sizeof(struct xkb_state_update)`.
-     * If the caller’s size exceeds the library’s (e.g. version mismatch),
-     * an error is returned unless all extra bytes are zero.
+     * @sa `::XKB_ERROR_ABI_INVALID_STRUCT_SIZE`
+     * @sa `::XKB_ERROR_ABI_BACKWARD_COMPAT`
+     * @sa `::XKB_ERROR_ABI_FORWARD_COMPAT`
+     *
+     * @since 1.14.0
      */
     size_t size;
     /**
      * Components updates, or `NULL` for no change.
      *
      * @sa `xkb_state_component`
+     *
+     * @since 1.14.0
      */
     const struct xkb_state_components_update *components;
     /**
      * Out-of-range layout policy update, or `NULL` for no change.
      *
      * @sa `xkb_layout_out_of_range_policy`
+     *
+     * @since 1.14.0
      */
     const struct xkb_layout_policy_update *layout_policy;
 };
@@ -3647,7 +4122,7 @@ xkb_state_update_synthetic(struct xkb_state *state,
  *     @p affect_latched_mods are considered.
  * @param[in]     affect_latched_layout See @p latched_layout.
  * @param[in]     latched_layout
- *     Layout to latch. Only considered if @p affect_latched_layout is true.
+ *     Layout to latch. Only considered if @p affect_latched_layout is `true`.
  *     May be out of range (including negative) -- see note above.
  * @param[in]     affect_locked_mods See @p locked_mods.
  * @param[in]     locked_mods
@@ -3655,7 +4130,7 @@ xkb_state_update_synthetic(struct xkb_state *state,
  *     @p affect_locked_mods are considered.
  * @param[in]     affect_locked_layout See @p locked_layout.
  * @param[in]     locked_layout
- *     Layout to lock. Only considered if @p affect_locked_layout is true.
+ *     Layout to lock. Only considered if @p affect_locked_layout is `true`.
  *     May be out of range (including negative) -- see note above.
  *
  * @important If @p state was not created with `::XKB_STATE_MODE_SERVER` or
@@ -3839,13 +4314,13 @@ xkb_state_key_get_level(struct xkb_state *state, xkb_keycode_t key,
  * the other modes.
  */
 enum xkb_state_match {
-    /** Returns true if any of the modifiers are active. */
+    /** Returns `true` if any of the modifiers are active. */
     XKB_STATE_MATCH_ANY = (1 << 0),
-    /** Returns true if all of the modifiers are active. */
+    /** Returns `true` if all of the modifiers are active. */
     XKB_STATE_MATCH_ALL = (1 << 1),
     /**
      * @parblock
-     * Makes matching non-exclusive, i.e. will not return false if a
+     * Makes matching non-exclusive, i.e. will not return `false` if a
      * modifier not specified in the arguments is active.
      * @endparblock
      */
@@ -4277,7 +4752,7 @@ xkb_state_layout_name_is_active(struct xkb_state *state, const char *name,
  * Test whether a layout is active in a given keyboard state by index.
  *
  * @param[in] state The keyboard state.
- * @param[in] name  The layout index to test.
+ * @param[in] idx   The layout index to test.
  * @param[in] type  The component of the state against which to match the
  * given layout.
  *
@@ -4297,8 +4772,6 @@ xkb_state_layout_index_is_active(struct xkb_state *state,
  *
  * @param[in] state The keyboard state.
  * @param[in] name  The LED name to test (`NULL`-terminated string).
- * @param[in] type  The component of the state against which to match the
- * given LED.
  *
  * @returns 1 if the LED is active, 0 if it not.  If no LED with this name
  * exists in the keymap, returns -1.
@@ -4314,8 +4787,6 @@ xkb_state_led_name_is_active(struct xkb_state *state, const char *name);
  *
  * @param[in] state The keyboard state.
  * @param[in] idx   The LED index to test.
- * @param[in] type  The component of the state against which to match the
- * given LED.
  *
  * @returns 1 if the LED is active, 0 if it not.  If the LED index is not
  * valid in the keymap, returns -1.
